@@ -1,0 +1,112 @@
+Windows Assignment
+1. Click on "Open New Seperate Windows" button from (https://demo.automationtesting.in/Windows.html) and switch to new window. Print the new window URL or Title, if it matches with expected print "Pass" else "Fail"
+
+package seleniumpractice;
+
+import java.util.Set;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+public class WindowsHandling {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+
+        WebDriver driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        
+        driver.get("https://demo.automationtesting.in/Windows.html");
+
+        // Click the button to open a separate window
+        WebElement button = driver.findElement(By.xpath("//button[@class='btn btn-info']"));
+        button.click();
+
+        // Store parent window handle
+        String parentWindow = driver.getWindowHandle();
+
+        // Get all window handles
+        Set<String> handles = driver.getWindowHandles();
+
+        for (String handle : handles) {
+            if (!handle.equals(parentWindow)) {
+                driver.switchTo().window(handle);
+
+                String childTitle = driver.getTitle();
+                String childURL   = driver.getCurrentUrl();
+
+                System.out.println("Child Window Title: " + childTitle);
+                System.out.println("Child Window URL  : " + childURL);
+
+                // Validation Block
+                if (childTitle.contains("Selenium") ||  (childURL.contains("https://www.selenium.dev/") )) {
+                    System.out.println("Result: PASS");
+                } else {
+                    System.out.println("Result: FAIL");
+                }
+                
+            }
+        }
+
+        // Close child window
+        driver.close();
+
+        // Switch back to parent window
+        driver.switchTo().window(parentWindow);
+        System.out.println("Parent Window Title: " + driver.getTitle());
+
+        driver.quit();
+    }
+}
+
+Output:
+
+Child Window Title: Selenium
+Child Window URL  : https://www.selenium.dev/
+Result: PASS
+Parent Window Title: Frames & windows
+
+
+Child Window Title: Selenium
+Child Window URL  : https://www.selenium.dev/
+Result: PASS
+Result: PASS
+Parent Window Title: Frames & windows
+
+
+2. Navigate to https://www.selenium.dev/selenium/web/alerts.html and click on "prompt with default happen". Switch to that Alert, type a message and print the same in console.
+package seleniumpractice;
+
+import org.openqa.selenium.Alert;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+public class AlertMessage {
+
+	public static void main(String[] args)  {
+		// TODO Auto-generated method stub
+		String url="https://www.selenium.dev/selenium/web/alerts.html#";
+		String Selector ="a#prompt-with-default";
+		WebDriver driver = new ChromeDriver();
+		driver.get(url);
+		driver.manage().window().maximize();
+		WebElement button = driver.findElement(By.cssSelector(Selector));
+		JavascriptExecutor js =(JavascriptExecutor) driver;
+		js.executeScript("window.scrollBy(0,200)");
+		button.click();
+		Alert alertPopup =driver.switchTo().alert();
+		String message = alertPopup.getText();
+		System.out.println(message);
+		alertPopup.dismiss();
+
+	}
+
+}
+
+Output:
+Enter something
